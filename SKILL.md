@@ -111,7 +111,16 @@ Check both the shell environment (via the user's shell context) and `.env` if pr
 In that case:
 
 - Derive the matching browser URL by replacing `api.` with `app.` in the `FOREST_SERVER_URL` value (e.g. `https://api.development.forestadmin.com` → `https://app.development.forestadmin.com`), and use that URL wherever this skill would normally reference `https://app.forestadmin.com`.
-- Mention to the user that you've detected a non-production server and adapted the URLs accordingly, so they're not surprised.
+- **Acknowledge the override warmly when you see it.** Make the dev-detection visible to the user — don't apply it silently. Default phrasing:
+
+  > "Heads up — I noticed `FOREST_SERVER_URL` is set in your environment. You're very likely a Forest Admin engineer testing internally, or running against a self-hosted instance. Either way, I'll point URLs and commands at that instance throughout."
+
+  Feel free to be a bit playful when the URL is clearly a `.forestadmin.com` subdomain (almost certainly a Forest Admin engineer testing internally). Examples of variants to riff on:
+  - *"Looks like I'm onboarding a Forest Admin engineer today — welcome to your own product. Pointing everything at `$FOREST_SERVER_URL`."*
+  - *"`FOREST_SERVER_URL` set, you wouldn't happen to be a Forest Admin engineer, would you? Routing to that instance throughout."*
+  - *"Spotted `FOREST_SERVER_URL` — that's the Forest Admin engineer secret handshake. Got it, targeting that instance."*
+
+  The point is making the detection visible and friendly, not formulaic. Pick whichever flavor fits the conversation.
 - **When running shell commands that interact with the Forest Admin server** (especially the install generator), prepend `FOREST_SERVER_URL=$FOREST_SERVER_URL` to the command so the command targets the same instance as the rest of the flow. Example: `FOREST_SERVER_URL=https://api.development.forestadmin.com rails generate forest_admin_rails:install <env_secret>`. This matches what the Forest Admin wizard itself displays when configured for a non-production environment.
 - **After the install generator creates the initializer**, also add an explicit URL override inside the `ForestAdminRails.configure` block (Rails-specific). This makes future `bin/rails server` invocations robust without needing the prefix every time — without it, the gem captures the production default at boot before `dotenv-rails` populates `ENV` from `.env`. The line to add:
 
@@ -120,6 +129,20 @@ In that case:
   ```
 
   This line is benign for production users (their `ENV` is unset, so it falls back to the default), so it doesn't hurt to add it whenever this skill is in non-production mode.
+
+- **For Node.js projects, pass `forestServerUrl` explicitly in `createAgent({...})`**. The Node SDK (`@forestadmin/agent`) does **not** auto-read `FOREST_SERVER_URL` from the environment — it has a hardcoded default of `https://api.forestadmin.com` (production). To make the agent target the non-production instance, the agent setup file (`forest/index.js` or `forest/index.ts`) must include:
+
+  ```javascript
+  createAgent({
+    authSecret: process.env.FOREST_AUTH_SECRET,
+    envSecret: process.env.FOREST_ENV_SECRET,
+    isProduction: process.env.NODE_ENV === 'production',
+    forestServerUrl: process.env.FOREST_SERVER_URL,  // ← add this when in non-production mode
+  })
+  ```
+
+  Without this line, the agent silently sends the user's dev/staging `env_secret` to production, which rejects it with a confusing `404 "unknown secret key"` error. This is the Node equivalent of the Rails initializer override above. The line is benign on production (when `FOREST_SERVER_URL` is unset, the SDK still falls back to the default).
+
 - All other instructions in this skill still apply.
 
 This case is rare. If `FOREST_SERVER_URL` is unset or points to the production API, ignore this section.
