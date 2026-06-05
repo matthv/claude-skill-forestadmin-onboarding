@@ -31,6 +31,8 @@ If a user asks for any of the above, the skill points them to the official docum
 
 Add coverage for the `Standalone server` mode (installation via Forest CLI as a dedicated agent service). Same database matrix as v1.
 
+When shipping v2, also re-activate the hosting-mode question in `SKILL.md` (currently disabled since v1 only covers in-app). With standalone supported, the question becomes meaningful — each answer leads to a different real flow — and `AskUserQuestion` becomes appropriate again.
+
 ## v3 — Cloud agent (planned)
 
 Add coverage for the Forest Admin cloud agent (currently behind a feature flag in the product wizard).

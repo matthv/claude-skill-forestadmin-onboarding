@@ -8,20 +8,35 @@ Open <https://app.forestadmin.com/signup> and create an account (email/password 
 
 ## Step 2 — Walk the user through the wizard
 
-After signing in, click **"Create a new project"**. Forest Admin shows a multi-step wizard. Walk the user through each screen explicitly — don't just say "pick anything". Each choice has a small reason behind it:
+After signing in, click **"Create a new project"**. Forest Admin shows a multi-step wizard.
 
-| Wizard step | What to tell the user | Why |
+**Always render the wizard walkthrough table below verbatim in the conversation, every time.** Don't summarize, don't replace it with a one-line pointer, don't decide that the user already knows what to click. The table is the bridge between the terminal (where you help) and the browser (where the user is alone in the Forest Admin web app); without it, they're guessing at each screen.
+
+**Critical: in the "Pick" column, write the user's actual detected value, not the menu of options.** The user has one stack, not a list. If you've detected Express + Sequelize, write "Express" and "Sequelize" — never "Express / NestJS / Koa / Fastify". This is the difference between an actionable instruction and an abstract reference. **Skip the rows that don't apply** (e.g. drop the Framework / ORM / Database rows entirely for Rails).
+
+Here's the **template** (replace `<…>` with the user's actual detected values; drop any row that doesn't apply):
+
+| Wizard step | Pick | Why |
 |---|---|---|
-| **Choose hosting solution** | Pick **"Within your app"** | Mandatory. v1 of this skill only covers in-app installation. If the user wants "Standalone server" or "Cloud agent", stop here and point them to <https://docs.forestadmin.com>. |
-| **Select stack** | Pick the user's actual stack — **Node.js** or **Ruby on Rails** | Branches the rest of the wizard. You've already detected this from `SKILL.md` routing; the wizard choice should match. |
-| **Select framework** *(Node only)* | Pick the user's actual framework — **Express / NestJS / Koa / Fastify** | Affects which install snippet the wizard displays in the "Initialize" step (which this skill ignores anyway), but match for consistency. |
-| **Select ORM** *(Node only)* | Pick the ORM the user actually uses — **Sequelize / Mongoose / Prisma / TypeORM / SQL database** | Same: cosmetic in our flow; the skill writes its own code adapted to the real ORM detected in `package.json`. Match the user's actual setup. |
-| **What database are you using?** *(only shown for SQL-based ORMs — Sequelize / Prisma / TypeORM / SQL direct; skipped entirely for Mongoose since MongoDB is implicit)* | The wizard filters the options based on the ORM chosen the previous screen. For SQL-based ORMs it shows: **PostgreSQL / MySQL / MariaDB / Microsoft SQL Server / Supabase / Other**. Pick the user's actual database. | The agent reads `DATABASE_URL` from `.env` regardless of this choice — this screen is mostly cosmetic for the in-app skill flow. The skill writes the correct connection string in the next steps based on what's actually in the project. |
-| **Local application URL** | **Ask the user explicitly which port their local server will run on.** Don't assume the default — confirm. Rails typically runs on `3000`, Node apps often vary (Express on `3000`, NestJS on `3000`, custom ports for projects that need them). Enter `http://localhost:<their-port>` in the wizard. | The wizard polls this URL from the browser to verify the agent is reachable. A wrong port leaves the wizard stuck on "Waiting for your backend to run…" — and the cause is invisible to the user (the agent is up, just not where the wizard is looking). |
-| **Install your Forest Admin agent** *(Node only — shows the `npm install …` command)* | **Tell the user to skip this step.** The skill installs the packages itself, often with extra version pins (e.g. `sqlite3@^5.1.7`) or peer deps (e.g. `@fastify/express`) that the wizard's snippet doesn't include. Running both in parallel risks pulling unpinned versions and breaking the setup. | Keeps a single source of truth for what gets installed. |
-| **Initialize Forest Admin** *(the code step, shown after Install)* | **Tell the user to skip this step too.** The wizard displays code snippets to add to `app.js` / `main.ts` — this skill writes its own version, adapted to the user's actual project (dedicated `forest/` folder, exported function, async-aware for NestJS, etc.). Following the wizard's snippet AND the skill's code at the same time would create duplication or conflicts. | Avoids two parallel setup paths. |
-| **Configure environment variables** | Have the user paste the displayed values into the conversation (or save to `.env` themselves). See Step 3 below for the details of what to copy. | The wizard shows a table with individual copy buttons and a "Copy all" button. |
-| **Create your first admin panel (Launch)** | The skill will start the server itself after writing the code. The wizard polls the agent and, once it sees it, shows a green **"Your admin panel is now configured!"** toast. Have the user click **Next/Done** at that point to enter the actual admin panel. | The user doesn't have to copy or run anything at this step. The green toast = success signal. |
+| Hosting solution | Within your app | Required — it's what we're installing |
+| Stack | `<Node.js or Ruby on Rails>` | Matches your project |
+| Framework | `<Express / NestJS / Koa / Fastify>` | Matches your project |
+| ORM | `<Sequelize / Mongoose / Prisma / TypeORM / SQL database>` | Matches your project |
+| Database | `<user's actual DB, or "Other" if SQLite isn't listed>` | Cosmetic — I'll write the real connection config myself |
+| Local application URL | `http://localhost:<port>` | The wizard polls this URL to detect your agent |
+| "Install your Forest Admin agent" (npm install command) | Skip it | I'll install the packages myself, with the right version pins |
+| "Initialize Forest Admin" (code snippet) | Skip it too | I'll write the agent setup adapted to your project |
+| Configure environment variables | Copy the values | That's what I need from you |
+| Create your first admin panel (Launch) | Nothing — wait for the green toast | I'll start the server; the wizard detects automatically |
+
+### Notes for some screens
+
+- **Hosting solution**: if the user picks Standalone or Cloud, stop and point them to <https://docs.forestadmin.com> — this skill only covers in-app in v1.
+- **Database**: this screen is skipped entirely for Mongoose (MongoDB is implicit). For SQLite, the wizard doesn't list it — pick "Other".
+- **Local application URL**: ask the user explicitly which port their server runs on. Don't assume 3000. Wrong port = wizard stuck on "Waiting for your backend to run…" with no visible error.
+- **Install + Initialize** steps: even if curious, the user should skip both. Skill installs with extra pins (`sqlite3@^5.1.7`) and peer deps (`@fastify/express`) the wizard's snippet doesn't include, and writes its own code adapted to the project (dedicated `forest/` folder, exported function, async-aware for NestJS).
+- **Configure environment variables**: watch for placeholder values like `DATABASE_URL = "Set this value to your current database connection string..."` — that's not a real value, ignore it. See Step 3.
+- **Create your first admin panel**: the green toast **"Your admin panel is now configured!"** is the success signal. Have the user click Next/Done at that point.
 
 For **Rails**, the wizard is shorter — it skips the framework and ORM screens (Rails is the framework, ActiveRecord is the ORM, both implicit). The hosting, stack, local URL, environment variables, and launch screens still apply.
 
