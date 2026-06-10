@@ -1,8 +1,8 @@
 # Installing Forest Admin in a Rails project
 
-Prerequisites: the user has created a Forest Admin account and a project, and has copied the `FOREST_ENV_SECRET` shown by the wizard (see `../shared/signup.md`).
+Prerequisites: the user has created a Forest Admin account and a project, and has copied the `FOREST_ENV_SECRET` shown by the wizard (see the "Asking for the env vars" section of `SKILL.md`).
 
-This reference walks through the steps from a fresh signup to seeing the user's data in the Forest Admin web interface.
+This reference walks through the steps from there to seeing the user's data in the Forest Admin web interface.
 
 ## Step 1 — Add the gems
 
@@ -26,7 +26,7 @@ bundle install
 
 ## Step 2 — Run the install generator
 
-With the `FOREST_ENV_SECRET` the user pasted (see `../shared/signup.md`), run:
+With the `FOREST_ENV_SECRET` the user pasted, run:
 
 ```bash
 bin/rails generate forest_admin_rails:install <env_secret>

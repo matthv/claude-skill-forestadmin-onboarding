@@ -8,6 +8,8 @@ This skill is built incrementally. Below is the planned scope for each version.
 
 Covers the most common Forest Admin integration path: installing the Forest Admin agent **inside an existing application**.
 
+The skill assumes the user comes in through the Forest Admin wizard's **"Install with Claude Code"** option (which signs them up, creates the project, and hands them the env vars). A fallback path is documented in `SKILL.md` ("Asking for the env vars") for users who reach the skill manually without going through the wizard.
+
 **Supported stacks:**
 
 - **Node.js / TypeScript**
@@ -29,13 +31,21 @@ If a user asks for any of the above, the skill points them to the official docum
 
 ## v2 — Standalone server (planned)
 
-Add coverage for the `Standalone server` mode (installation via Forest CLI as a dedicated agent service). Same database matrix as v1.
+Add coverage for the **Standalone server** mode (installation via Forest CLI as a dedicated agent service). Same database matrix as v1.
 
-When shipping v2, also re-activate the hosting-mode question in `SKILL.md` (currently disabled since v1 only covers in-app). With standalone supported, the question becomes meaningful — each answer leads to a different real flow — and `AskUserQuestion` becomes appropriate again.
+Shipping v2 will also require:
+
+- A way for the wizard to hand off to the skill with the "standalone" intent (today, the "Install with Claude Code" option assumes in-app). Likely a new wizard step or a query param that pre-fills `project.architecture = 'microservice'`.
+- A standalone-specific journey in `SKILL.md` (different SDK packages, no integration into an existing app, dedicated process management).
 
 ## v3 — Cloud agent (planned)
 
-Add coverage for the Forest Admin cloud agent (currently behind a feature flag in the product wizard).
+Add coverage for the Forest Admin **cloud agent** (currently behind a feature flag in the product wizard).
+
+Shipping v3 will require:
+
+- Wizard hand-off path for the "cloud" intent (similar to v2 — a way to signal `project.architecture = 'cloud'` to the skill).
+- A cloud-specific journey in `SKILL.md` (no local server to start, deployment driven by the Forest Admin platform, different verification step).
 
 ## Backlog (no specific version yet)
 

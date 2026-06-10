@@ -2,11 +2,11 @@
 
 Prerequisites:
 
-- The user has created a Forest Admin account and a project (see `../shared/signup.md`).
+- The user has created a Forest Admin account and a project (handled by the wizard; see the "Asking for the env vars" section of `SKILL.md`).
 - The user has the environment variables shown by the wizard (at minimum `FOREST_ENV_SECRET` and `FOREST_AUTH_SECRET`; possibly `DATABASE_URL`, `FOREST_SERVER_URL`, `NODE_TLS_REJECT_UNAUTHORIZED` depending on stack and instance — see Step 3).
 - Node.js ≥ 18.x, and npm > 6.14.4 or yarn > 1.22.17.
 
-This reference walks through the steps from a fresh signup to seeing the user's data in the Forest Admin web interface.
+This reference walks through the steps from there to seeing the user's data in the Forest Admin web interface.
 
 ## Step 1 — Identify the ORM or datasource
 
